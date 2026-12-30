@@ -39,7 +39,8 @@ namespace TrapWeights.Patches
             }
         }
 
-        private static void Update(GameRulesObstacleMenu menu)
+        /// <summary>Shows the current weights on the trap cards, if they are visible.</summary>
+        internal static void Update(GameRulesObstacleMenu menu)
         {
             try
             {

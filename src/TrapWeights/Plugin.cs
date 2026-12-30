@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -13,6 +14,7 @@ namespace TrapWeights
     {
         internal static ManualLogSource Log;
         public static WeightStore Store;
+        internal static PresetStore Presets;
 
         private static ConfigEntry<string> _weights;
 
@@ -25,6 +27,8 @@ namespace TrapWeights
             Store = WeightStore.Parse(_weights.Value, out var skipped);
             foreach (var entry in skipped)
                 Log.LogWarning($"Skipped bad weight entry: {entry}");
+
+            Presets = new PresetStore(Path.Combine(Paths.ConfigPath, "TrapWeights"));
 
             var harmony = new Harmony("slipskid.trapweights");
             try

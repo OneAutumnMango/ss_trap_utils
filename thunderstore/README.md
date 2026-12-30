@@ -30,7 +30,18 @@ The new buttons work with the mouse; there are no gamepad controls for them. Car
 - **The % is approximate.** It is the weight divided by the total of all enabled traps (0 for a disabled trap). Context rules, maximum quantities and the game's special rarity rules are not counted.
 - Turning traps on or off, maximum quantities and the game's rarity rules work as before.
 
-Weights are kept between sessions in `BepInEx/config/slipskid.trapweights.cfg`. They are not saved in the game's rule presets.
+Weights are kept between sessions in `BepInEx/config/slipskid.trapweights.cfg`.
+
+## Presets
+
+The game's rule presets also keep your weights:
+
+- Saving a preset saves the current weights with it. Loading it brings them back.
+- A preset without saved weights (the built-in ones, or one saved without this mod) puts all weights back to the game's.
+- **Set as default**, in the window that opens when you click a preset, loads that preset each time you start hosting a classic game, online or local. The button then says **Default (click to clear)**. Only one preset can be the default, and built-in ones can be too.
+- Nothing is loaded when you join someone else's game. A preset you save there has no weights.
+
+With a default preset, weights you changed but did not save in a preset are replaced the next time you host. The files are in `BepInEx/config/TrapWeights`.
 
 ## Installing
 

@@ -395,12 +395,7 @@ namespace TrapWeights.Menu
             var button = Instantiate(original, rt);
             button.name = "Button";
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.useLocalizationString = false;
-            button.onEnter = new UnityEvent();
-            button.onExit = new UnityEvent();
-            button.onDown = new UnityEvent();
-            button.onUp = new UnityEvent();
-            button.onSubmit = new UnityEvent();
+            Ui.Detach(button);
             button.onSubmit.AddListener(() =>
             {
                 Plugin.Store.ResetAll();
@@ -461,6 +456,17 @@ namespace TrapWeights.Menu
             label.raycastTarget = false;
             Place(label.rectTransform, x, 0, width, height);
             return label;
+        }
+
+        /// <summary>Removes the game's listeners and label from a copied button. Call before the copy wakes up.</summary>
+        public static void Detach(CustomButton button)
+        {
+            button.useLocalizationString = false;
+            button.onEnter = new UnityEvent();
+            button.onExit = new UnityEvent();
+            button.onDown = new UnityEvent();
+            button.onUp = new UnityEvent();
+            button.onSubmit = new UnityEvent();
         }
 
         /// <summary>Position and size relative to the parent's centre.</summary>
