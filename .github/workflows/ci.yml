@@ -1,0 +1,27 @@
+# Tests and packages every push. Compiles against the stubs in lib/ (see build/make-stubs.ps1).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GameManaged: ${{ github.workspace }}\lib\game
+      ProfileDir: ${{ github.workspace }}\lib\profile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+      - name: Test
+        run: dotnet test tests/TrapWeights.Core.Tests -c Release --nologo
+      - name: Build and package
+        shell: pwsh
+        run: ./build/package.ps1

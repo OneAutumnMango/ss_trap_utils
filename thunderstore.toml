@@ -1,0 +1,18 @@
+# Used only by the release workflow's Thunderstore job; the zip itself comes from build/package.ps1.
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "SetByTHUNDERSTORE_NAMESPACE"
+name = "TrapWeights"
+versionNumber = "0.0.0"
+description = "Set how often each trap appears in Slip & Skid, from the trap on/off screen. Host only."
+websiteUrl = ""
+containsNsfwContent = false
+
+[publish]
+repository = "https://thunderstore.io"
+communities = [ "slip-skid" ]
+
+[publish.categories]
+slip-skid = [ "mods", "tools" ]

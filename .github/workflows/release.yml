@@ -1,0 +1,60 @@
+# Push a tag like 1.2.3 to test, package and publish a GitHub release. The tag must match the version in the source.
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GameManaged: ${{ github.workspace }}\lib\game
+      ProfileDir: ${{ github.workspace }}\lib\profile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Check versions match the tag
+        shell: pwsh
+        run: ./build/check-version.ps1 $env:GITHUB_REF_NAME
+
+      - name: Test
+        run: dotnet test tests/TrapWeights.Core.Tests -c Release --nologo
+
+      - name: Build and package
+        shell: pwsh
+        run: ./build/package.ps1
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create $env:GITHUB_REF_NAME (Get-Item dist/*.zip).FullName --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
+
+  # Disabled until the mod is ready.
+  thunderstore:
+    needs: release
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+      - name: Publish to Thunderstore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          NAMESPACE: ${{ vars.THUNDERSTORE_NAMESPACE }}
+        run: |
+          dotnet tool install -g tcli --version 0.2.4
+          gh release download "$GITHUB_REF_NAME" --dir dist --pattern '*.zip'
+          # tcli refuses --package-namespace and --package-version with --file: it reads them from the toml.
+          sed -i "s/^namespace = .*/namespace = \"$NAMESPACE\"/; s/^versionNumber = .*/versionNumber = \"$GITHUB_REF_NAME\"/" thunderstore.toml
+          tcli publish --file "dist/TrapWeights-$GITHUB_REF_NAME.zip" --token "$TOKEN"
