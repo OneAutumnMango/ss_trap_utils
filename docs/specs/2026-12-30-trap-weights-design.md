@@ -56,7 +56,7 @@ Non-goals (first version): per-rarity-tier settings, gamepad controls for the ne
 | A candidate pool (e.g. modifiers only) is all 0 while other traps are not | The all-zero fallback is evaluated on the pool being drawn from, not on every trap |
 | Card buttons do not fit on the 0.7-scale cards | Check the layout in-game early, before polishing |
 
-The second row means the fallback needs a prefix on `GetRandomWeightedObstacleDescription` that sees the pool.
+The second row means the fallback needs a postfix on `GetRandomWeightedObstacleDescription`: when the draw picks nothing or a weight-0 trap, it draws again with the game's weights. This also covers the case where the only weighted traps are blocked by context or max quantity.
 
 ## Repo
 
