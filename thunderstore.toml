@@ -6,7 +6,7 @@ schemaVersion = "0.0.1"
 namespace = "SetByTHUNDERSTORE_NAMESPACE"
 name = "TrapUtils"
 versionNumber = "0.0.0"
-description = "Set how often each trap appears in Slip & Skid, from the trap on/off screen. Host only."
+description = "Set how often each trap appears in Slip & Skid, and save it in rule presets, with a default that loads when you host. Host only."
 websiteUrl = "https://github.com/OneAutumnMango/ss_trap_utils"
 containsNsfwContent = false
 

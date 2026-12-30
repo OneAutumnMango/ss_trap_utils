@@ -1,7 +1,7 @@
 {
   "name": "TrapUtils",
-  "version_number": "0.1.0",
+  "version_number": "0.1.1",
   "website_url": "https://github.com/OneAutumnMango/ss_trap_utils",
-  "description": "Set how often each trap appears in Slip & Skid, from the trap on/off screen. Host only.",
+  "description": "Set how often each trap appears in Slip & Skid, and save it in rule presets, with a default that loads when you host. Host only.",
   "dependencies": ["SlipSkid_Modding-BepInExPack_SlipSkid-6.0.697"]
 }
