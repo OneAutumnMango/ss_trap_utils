@@ -37,10 +37,10 @@ jobs:
         shell: pwsh
         run: gh release create $env:GITHUB_REF_NAME (Get-Item dist/*.zip).FullName --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
 
-  # Disabled until the mod is ready.
+  # Off until the repository variable THUNDERSTORE_PUBLISH is "true". Setup: docs/releasing.md
   thunderstore:
     needs: release
-    if: false
+    if: vars.THUNDERSTORE_PUBLISH == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

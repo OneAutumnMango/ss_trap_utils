@@ -7,7 +7,7 @@ namespace = "SetByTHUNDERSTORE_NAMESPACE"
 name = "TrapUtils"
 versionNumber = "0.0.0"
 description = "Set how often each trap appears in Slip & Skid, from the trap on/off screen. Host only."
-websiteUrl = ""
+websiteUrl = "https://github.com/OneAutumnMango/ss_trap_utils"
 containsNsfwContent = false
 
 [publish]

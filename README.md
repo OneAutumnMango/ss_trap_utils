@@ -23,4 +23,4 @@ pwsh build/check-version.ps1 <version>  # manifest and changelog agree
 pwsh build/make-stubs.ps1               # refresh lib/ after a game or BepInEx update
 ```
 
-The version is written in `thunderstore/manifest.json` and `thunderstore/CHANGELOG.md`. Publishing to Thunderstore is disabled in the release workflow until the mod is ready.
+The version is written in `thunderstore/manifest.json` and `thunderstore/CHANGELOG.md`. Releasing: [docs/releasing.md](docs/releasing.md).

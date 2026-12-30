@@ -10,7 +10,7 @@
 - Assumes generation runs on the host: a client's weights have no effect.
 - Assumes `RarityWeight` is not inlined before patching: if it is, overrides do nothing (Task 2 checks this in-game).
 
-All paths are relative to `C:\msys64\home\david\slipandskid_modding\ss_trap_utils`. The template repo is `..\map_editor` (read it, never change it). Decompiled game source is in `..\decompiled`.
+All paths are relative to `the repository root`. The template repo is `..\map_editor` (read it, never change it). Decompiled game source is in `..\decompiled`.
 
 ## Global Constraints
 
