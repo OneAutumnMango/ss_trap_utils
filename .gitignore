@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+*.user
+Directory.Build.props.user
+.vs/
+*.suo
+TestResults/
+
+# DeployToProfile output when building against the stubs
+/lib/profile/BepInEx/plugins/

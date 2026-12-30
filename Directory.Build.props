@@ -1,0 +1,17 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.props.user" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.props.user')" />
+
+  <!-- The version is written once, in the Thunderstore manifest. -->
+  <PropertyGroup>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)thunderstore/manifest.json')), '"version_number"\s*:\s*"([^"]+)"').Result('$1'))</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GameManaged Condition="'$(GameManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Slip &amp; Skid\Slip &amp; Skid_Data\Managed</GameManaged>
+  </PropertyGroup>
+
+  <!-- ProfileDir is only needed by the plugin project (BepInEx/Harmony refs and deploy target). -->
+  <Target Name="RequireProfileDir" BeforeTargets="BeforeBuild;BeforeResolveReferences" Condition="'$(MSBuildProjectName)' == 'TrapWeights' And '$(ProfileDir)' == ''">
+    <Error Text="ProfileDir is not set. Copy Directory.Build.props.user.example to Directory.Build.props.user and edit the path." />
+  </Target>
+</Project>
