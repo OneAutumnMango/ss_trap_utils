@@ -9,3 +9,5 @@ TestResults/
 
 # DeployToProfile output when building against the stubs
 /lib/profile/BepInEx/plugins/
+/lib.new
+/lib.old

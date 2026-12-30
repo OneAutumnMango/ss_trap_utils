@@ -97,6 +97,12 @@ namespace TrapWeights.Core.Tests
         }
 
         [Fact]
+        public void Ids_IgnoreCase()
+        {
+            Assert.Equal(5, Load("A=5").Effective("a", 37));
+        }
+
+        [Fact]
         public void RoundTrip()
         {
             Assert.Equal("a=0;b=5", Load("b=5;a=0").Serialize());

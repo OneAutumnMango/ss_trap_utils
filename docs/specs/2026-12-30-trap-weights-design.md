@@ -39,12 +39,12 @@ Non-goals (first version): per-rarity-tier settings, gamepad controls for the ne
 - Chance % = weight / sum of the weights of all enabled traps; 0 for a disabled trap. It is approximate: context rules, max quantity and the game's special rarity rules are not counted.
 
 **Generation**
-- Weight 0 means the random draw never picks the trap.
+- Weight 0 means the random draw never picks the trap, and a bias never inserts it: a bias whose candidates are all 0 is skipped.
 - On/off, max quantity, context rules and rarity rules (minimum rarity, biases) are unchanged.
 
 ## Error handling
 
-- All enabled traps at 0: the game's weights are used instead, so generation never falls through to the first trap in the list.
+- All enabled traps at 0: the main draw uses the game's weights instead, so generation never falls through to the first trap in the list. A game rule that swaps in traps (a bias) is skipped when all its candidates are 0.
 - Malformed config entries are skipped with a warning; the rest load.
 - If a patch target is missing after a game update, log an error and leave the game unmodified.
 
@@ -53,10 +53,10 @@ Non-goals (first version): per-rarity-tier settings, gamepad controls for the ne
 | Risk | Handling |
 |---|---|
 | Mono inlines the small `RarityWeight` getter, so the postfix never runs | Patch at plugin load, before first generation, and confirm in-game. If it fails, patch `GetRandomWeightedObstacleDescription` instead |
-| A candidate pool (e.g. modifiers only) is all 0 while other traps are not | The all-zero fallback is evaluated on the pool being drawn from, not on every trap |
+| A candidate pool (e.g. modifiers only) is all 0 while other traps are not | The all-zero fallback is evaluated on the pool being drawn from, not on every trap. It applies to the main draw only; a bias whose candidates are all 0 is skipped |
 | Card buttons do not fit on the 0.7-scale cards | Check the layout in-game early, before polishing |
 
-The second row means the fallback needs a postfix on `GetRandomWeightedObstacleDescription`: when the draw picks nothing or a weight-0 trap, it draws again with the game's weights. This also covers the case where the only weighted traps are blocked by context or max quantity.
+The second row means the fallback needs a postfix on `GetRandomWeightedObstacleDescription`: when the main draw picks nothing or a weight-0 trap, it draws again with the game's weights. This also covers the case where the only weighted traps are blocked by context or max quantity.
 
 ## Repo
 

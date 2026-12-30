@@ -10,7 +10,7 @@ namespace TrapWeights.Core
     {
         public const int Step = 10, Max = 9999;
 
-        private readonly SortedDictionary<string, int> _weights = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, int> _weights = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         public int Effective(string id, int vanilla) => _weights.TryGetValue(id, out var w) ? w : vanilla;
 

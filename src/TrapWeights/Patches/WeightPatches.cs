@@ -33,7 +33,9 @@ namespace TrapWeights.Patches
         private static void DrawPostfix(ObstacleDescription[] descriptions, Dictionary<ObstacleDescription, int> selectionHistory,
             (int, ObstacleDescription)[] currentList, int currentCount, ref ObstacleDescription __result)
         {
-            if (_suppress) return;
+            // Only the main draw (which passes currentList) gets the fallback. ObstacleManager.ApplyBias passes none and
+            // skips the bias on a null pick, so a trap set to 0 is never inserted by a bias.
+            if (_suppress || currentList == null) return;
 
             var hasPick = __result != null;
             var poolHasEntry = descriptions.Any(d => Plugin.Store.HasEntry(d.id.ToString()));

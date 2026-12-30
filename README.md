@@ -6,7 +6,7 @@ A BepInEx mod for Slip & Skid that sets how often each trap appears.
 - **Where:** on each card of the trap on/off screen (`-`, weight, `+`, chance %, reset shown as `R` or a reset arrow), plus **Reset all weights** left of the game's reset button.
 - **Step:** 10, from 0 to 9999.
 - **Weight 0:** the random draw never picks the trap.
-- **All-zero fallback:** if your weights leave a draw with nothing to pick, the game's weights are used for that draw.
+- **All-zero fallback:** if your weights leave a draw with nothing to pick, the game's weights are used for that draw. A game rule that swaps in traps is instead skipped when all its candidates are 0.
 - **The % is approximate:** context rules, maximum quantities and special rarity rules are not counted.
 
 Player documentation: [thunderstore/README.md](thunderstore/README.md).

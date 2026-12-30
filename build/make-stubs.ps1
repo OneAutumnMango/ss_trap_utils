@@ -38,6 +38,8 @@ try {
     if (Test-Path $old) { Remove-Item $old -Recurse -Force }
 }
 finally {
+    # A failed swap leaves lib/ renamed away: put it back.
+    if (-not (Test-Path $lib) -and (Test-Path $old)) { Rename-Item $old (Split-Path $lib -Leaf) }
     foreach ($d in $tmp, $new) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 }
 Write-Host "Wrote $($hints.Count) stubs to $lib"
