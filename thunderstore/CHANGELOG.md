@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The mod description says it adds the default preset option.
+
 ## 0.1.1
 
 - The mod description now mentions rule presets.

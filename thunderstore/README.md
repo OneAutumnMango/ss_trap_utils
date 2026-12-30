@@ -38,7 +38,7 @@ The game's rule presets also keep your weights:
 
 - Saving a preset saves the current weights with it. Loading it brings them back.
 - A preset without saved weights (the built-in ones, or one saved without this mod) puts all weights back to the game's.
-- **Set as default**, in the window that opens when you click a preset, loads that preset each time you start hosting a classic game, online or local. The button then says **Default (click to clear)**. Only one preset can be the default, and built-in ones can be too.
+- **Set as default** (added by this mod), in the window that opens when you click a preset, loads that preset each time you start hosting a classic game, online or local. The button then says **Default (click to clear)**. Only one preset can be the default, and built-in ones can be too.
 - Nothing is loaded when you join someone else's game. A preset you save there has no weights.
 
 With a default preset, weights you changed but did not save in a preset are replaced the next time you host. The files are in `BepInEx/config/TrapUtils`.
