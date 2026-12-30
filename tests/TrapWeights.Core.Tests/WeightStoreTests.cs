@@ -16,64 +16,80 @@ namespace TrapWeights.Core.Tests
             Assert.Equal("", s.Serialize());
         }
 
+        [Theory]
+        // The last and first weight of each band.
+        [InlineData(0, 1)]
+        [InlineData(19, 20)]
+        [InlineData(20, 25)]
+        [InlineData(45, 50)]
+        [InlineData(50, 60)]
+        [InlineData(190, 200)]
+        [InlineData(200, 250)]
+        [InlineData(950, 1000)]
+        [InlineData(1000, 1100)]
+        public void Steps_GrowWithWeight_AndUndoEachOther(int low, int high)
+        {
+            const int vanilla = 5000;
+            var s = Load("a=" + low);
+            s.Increase("a", vanilla);
+            Assert.Equal(high, s.Effective("a", vanilla));
+            s.Decrease("a", vanilla);
+            Assert.Equal(low, s.Effective("a", vanilla));
+        }
+
+        [Theory]
+        [InlineData(35, 37)]
+        [InlineData(40, 37)]
+        public void Step_PassingVanilla_StopsOnIt(int from, int vanilla)
+        {
+            var s = Load("a=" + from);
+            if (from < vanilla) s.Increase("a", vanilla);
+            else s.Decrease("a", vanilla);
+            Assert.Equal(vanilla, s.Effective("a", vanilla));
+            Assert.False(s.HasEntry("a"));
+        }
+
         [Fact]
-        public void Increase_FromVanilla()
+        public void Step_AwayFromVanilla_IsFull()
         {
             var s = new WeightStore();
             s.Increase("a", 37);
-            Assert.Equal(47, s.Effective("a", 37));
+            Assert.Equal(42, s.Effective("a", 37));
             Assert.True(s.IsOverridden("a", 37));
-        }
-
-        [Fact]
-        public void Unique_UpDownDown()
-        {
-            var s = new WeightStore();
-            s.Increase("a", 2);
-            Assert.Equal(12, s.Effective("a", 2));
-            s.Decrease("a", 2);
-            Assert.Equal(2, s.Effective("a", 2));
-            Assert.False(s.IsOverridden("a", 2));
-            s.Decrease("a", 2);
-            Assert.Equal(0, s.Effective("a", 2));
-        }
-
-        [Fact]
-        public void FromZero_LowVanilla()
-        {
-            var s = Load("a=0");
-            s.Increase("a", 2);
-            Assert.Equal(2, s.Effective("a", 2));
-        }
-
-        [Fact]
-        public void FromZero_HighVanilla()
-        {
-            var s = Load("a=0");
-            s.Increase("a", 37);
-            Assert.Equal(10, s.Effective("a", 37));
-        }
-
-        [Fact]
-        public void Decrease_PassingVanilla()
-        {
-            var s = Load("a=40");
+            s.Reset("a");
             s.Decrease("a", 37);
-            Assert.Equal(37, s.Effective("a", 37));
-            s.Decrease("a", 37);
-            Assert.Equal(27, s.Effective("a", 37));
+            Assert.Equal(32, s.Effective("a", 37));
         }
 
         [Fact]
-        public void Clamps()
+        public void Steps_Clamp()
         {
-            var high = Load("a=9995");
+            var high = Load("a=9950");
             high.Increase("a", 37);
             Assert.Equal(9999, high.Effective("a", 37));
 
             var low = Load("a=0");
             low.Decrease("a", 37);
             Assert.Equal(0, low.Effective("a", 37));
+        }
+
+        [Theory]
+        [InlineData(500, 500)]
+        [InlineData(-1, 0)]
+        [InlineData(10000, 9999)]
+        public void Set_StoresClamped(int typed, int expected)
+        {
+            var s = new WeightStore();
+            s.Set("a", typed, 37);
+            Assert.Equal(expected, s.Effective("a", 37));
+        }
+
+        [Fact]
+        public void Set_Vanilla_NotStored()
+        {
+            var s = Load("a=5");
+            s.Set("a", 37, 37);
+            Assert.False(s.HasEntry("a"));
         }
 
         [Fact]

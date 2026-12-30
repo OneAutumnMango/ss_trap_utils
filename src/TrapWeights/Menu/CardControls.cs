@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Linq;
 using Game;
@@ -16,25 +17,37 @@ using UnityEngine.UI;
 
 namespace TrapWeights.Menu
 {
-    /// <summary>The weight strip on one trap card. Lives on the card's root, next to the game's CustomButton.</summary>
+    /// <summary>
+    /// The weight controls on one trap card: a footer row below the trap's name. The card's own frame is made taller to
+    /// hold it. Lives on the card's root, next to the game's CustomButton.
+    /// </summary>
     public class CardControls : MonoBehaviour
     {
-        // Canvas units (1080 per screen height), relative to the card's centre. The card is 350x500 and scaled 0.7 at
-        // rest, 0.75 when banned and 0.8 when hovered; rows are 390 apart. So a hovered card's name ends at y -176 and
-        // the next row starts at -202 (banned) or -215: the strip fits between them.
-        private const float StripY = -191, StripWidth = 235, StripHeight = 26, Outline = 2;
-        private const float ButtonHeight = 22, ButtonWidth = 30;
-        private const float MinusX = -100.5f, WeightX = -60, PlusX = -19.5f, PercentX = 44.5f, ResetX = 104.5f;
-        private const float WeightWidth = 50, PercentWidth = 90;
-        private const float WeightFontSize = 17, PercentFontSize = 15;
-        /// <summary>Space below the last row, whose strip would otherwise be cut off by the scroll view.</summary>
-        private const int BottomPadding = 16;
+        /// <summary>The scale of every card on this screen. The game's resting scale: cards no longer grow.</summary>
+        public const float CardScale = 0.7f;
+
+        // Card units: the card is 350x500, centred, before the scale. Its name plate is the bottom of BackgroundOutline.
+        /// <summary>How much taller the card gets. The grid's rows grow by the same, so the gap between cards stays.</summary>
+        private const float FooterHeight = 44;
+        /// <summary>The frame's inner edge: BackgroundOutline ends this far above the card's bottom.</summary>
+        private const float FrameBottom = 16.67f;
+        private const float PlateGap = 8, PlateWidth = 310, PlateHeight = 34, ButtonHeight = 26;
+        private const float MinusX = -129, WeightX = -69, PlusX = -9, PercentX = 64, ResetX = 133;
+        private const float StepWidth = 44, WeightWidth = 72, PercentWidth = 98, ResetWidth = 36;
+        private const float WeightFontSize = 24, PercentFontSize = 21;
+        /// <summary>Width of the ring around the card under the mouse, and the corner radius of the card's edge.</summary>
+        private const float HighlightRing = 8, CardRadius = 12.5f;
+
+        private static CardControls _highlighted;
 
         private ObstacleSelectionElement _element;
-        private RectTransform _strip;
-        private GradientImageWithBorderRadius _fill;
+        private GradientImageWithBorderRadius _plate, _back;
+        private Gradient _backColors;
+        private RectTransform _controls;
         private TMP_Text _weight, _percent;
-        private StripButton _minus, _plus, _reset;
+        private StripButton _minus, _weightButton, _plus, _reset;
+        private WeightField _field;
+        private float _footer;
 
         private ObstacleDescription Trap => _element.Description;
         private string Id => Trap.id.ToString();
@@ -50,23 +63,27 @@ namespace TrapWeights.Menu
 
             ResetAllButton.Show(menu, isHost);
 
-            if (!isHost)
-            {
-                foreach (var controls in menu.holder.GetComponentsInChildren<CardControls>(true)) controls._strip.gameObject.SetActive(false);
-                return;
-            }
-
-            if (menu.gridLayout.padding.bottom < BottomPadding)
-            {
-                menu.gridLayout.padding.bottom = BottomPadding;
-                LayoutRebuilder.MarkLayoutForRebuild((RectTransform)menu.gridLayout.transform);
-            }
+            var cards = elements.Select(e => For(menu, e)).ToArray();
+            var growth = 0f;
+            foreach (var card in cards) growth = card.SetFooter(isHost);
+            if (growth != 0) menu.gridLayout.cellSize += new Vector2(0, growth * CardScale);
+            if (!isHost) return;
 
             var removed = GameManager.instance.networkVariables.obstaclesToRemove.Value;
-            var cards = elements.Select(e => For(menu, e)).ToArray();
             var weights = cards.Select(c => removed.Contains(c.Trap) ? 0 : c.Effective).ToArray();
             var total = weights.Sum();
             for (var i = 0; i < cards.Length; i++) cards[i].Show(Chance.Percent(weights[i], total));
+        }
+
+        /// <summary>Marks the card the mouse or gamepad is on, in place of the game's growing and tilting.</summary>
+        public static void Highlight(ObstacleSelectionElement current)
+        {
+            var card = current ? current.GetComponent<CardControls>() : null;
+            if (card == _highlighted) return;
+            var previous = _highlighted;
+            _highlighted = card;
+            if (previous) previous.DrawHighlight();
+            if (card) card.DrawHighlight();
         }
 
         private static CardControls For(GameRulesObstaclesToRemove menu, ObstacleSelectionElement element)
@@ -82,66 +99,129 @@ namespace TrapWeights.Menu
 
         private void Build(GameRulesObstaclesToRemove menu)
         {
-            var font = _element.nameLabel.font;
             var material = _element.rarityIconHolder.material;
+            var font = _element.nameLabel.font;
+            _back = _element.cardWidth.GetComponent<GradientImageWithBorderRadius>();
+            _backColors = _back.threeColorsGradient;
 
-            // A white rim like the card's own border keeps the strip apart from a hovered card's name plate.
-            var rim = Ui.Pill(transform, "TrapWeights", material, 0, 0, StripWidth + 2 * Outline, StripHeight + 2 * Outline);
-            rim.gameObject.AddComponent<ClickBlocker>();
-            _strip = rim.rectTransform;
-            _fill = Ui.Pill(_strip, "Fill", material, 0, 0, StripWidth, StripHeight);
+            // Drawn like the card's rarity plate, and below its overlay, so a turned-off card tints it too.
+            _plate = Ui.Pill(_element.backgroundOutline.transform, "TrapWeights Plate", material, 0, 0, PlateWidth, PlateHeight);
+            _plate.transform.SetSiblingIndex(_element.backgroundMainContainer.GetSiblingIndex() + 1);
 
-            _minus = Button(menu, Icon.Shape.Minus, MinusX, ButtonWidth, () => Plugin.Store.Decrease(Id, Vanilla));
-            _weight = Ui.Text(_strip, font, WeightFontSize, WeightX, WeightWidth, StripHeight);
-            _plus = Button(menu, Icon.Shape.Plus, PlusX, ButtonWidth, () => Plugin.Store.Increase(Id, Vanilla));
-            _percent = Ui.Text(_strip, font, PercentFontSize, PercentX, PercentWidth, StripHeight);
-            _reset = Button(menu, Icon.Shape.Reset, ResetX, ButtonHeight, () => Plugin.Store.Reset(Id));
-            Pin();
+            // Above everything on the card, or its shadow and overlay would take the clicks.
+            _controls = (RectTransform)Ui.Create(_element.visualMainContainer, "TrapWeights Controls").transform;
+            _controls.gameObject.AddComponent<Image>().color = Color.clear;
+            _controls.gameObject.AddComponent<ClickBlocker>();
+            var y = -(500 + FooterHeight) / 2 + FrameBottom + PlateGap + PlateHeight / 2;
+            Ui.Place(_plate.rectTransform, 0, y, PlateWidth, PlateHeight);
+            Ui.Place(_controls, 0, y, PlateWidth, PlateHeight);
+
+            _field = _controls.gameObject.AddComponent<WeightField>();
+            _field.Build(material, font, WeightFontSize, WeightX, WeightWidth, ButtonHeight, weight => Change(menu, () => Plugin.Store.Set(Id, weight, Vanilla)));
+
+            _minus = Button(material, "Minus", MinusX, StepWidth, body => Icon.Create(body, Icon.Shape.Minus));
+            _minus.onClick.AddListener(() => Change(menu, () => Plugin.Store.Decrease(Id, Vanilla)));
+            _weightButton = Button(material, "Weight", WeightX, WeightWidth, body => _weight = Ui.Text(body, font, WeightFontSize, 0, WeightWidth, ButtonHeight));
+            _weightButton.NormalTint = 0;
+            _weightButton.onClick.AddListener(() =>
+            {
+                _field.Open(Effective, _plate.threeColorsGradient.Evaluate(0.5f));
+                _weightButton.gameObject.SetActive(false);
+            });
+            _field.Closed = () => _weightButton.gameObject.SetActive(true);
+            _plus = Button(material, "Plus", PlusX, StepWidth, body => Icon.Create(body, Icon.Shape.Plus));
+            _plus.onClick.AddListener(() => Change(menu, () => Plugin.Store.Increase(Id, Vanilla)));
+            _percent = Ui.Text(_controls, font, PercentFontSize, PercentX, PercentWidth, ButtonHeight);
+            _reset = Button(material, "Reset", ResetX, ResetWidth, body => Icon.Create(body, Icon.Shape.Reset));
+            _reset.onClick.AddListener(() => Change(menu, () => Plugin.Store.Reset(Id)));
         }
 
-        private StripButton Button(GameRulesObstaclesToRemove menu, Icon.Shape icon, float x, float width, UnityAction change)
+        private StripButton Button(Material material, string name, float x, float width, Func<Transform, Graphic> content)
         {
-            var body = Ui.Pill(_strip, icon.ToString(), _element.rarityIconHolder.material, x, 0, width, ButtonHeight);
+            var body = Ui.Pill(_controls, name, material, x, 0, width, ButtonHeight);
             var button = body.gameObject.AddComponent<StripButton>();
-            button.Init(body, Icon.Create(body.transform, icon));
-            button.onClick.AddListener(() =>
-            {
-                change();
-                Plugin.Save();
-                UpdateAll(menu);
-            });
+            button.Init(body, content(body.transform));
             return button;
+        }
+
+        private static void Change(GameRulesObstaclesToRemove menu, Action change)
+        {
+            change();
+            Plugin.Save();
+            UpdateAll(menu);
+        }
+
+        /// <summary>Makes room for the footer, or takes it away. Returns how much taller the card got.</summary>
+        private float SetFooter(bool visible)
+        {
+            _plate.gameObject.SetActive(visible);
+            _controls.gameObject.SetActive(visible);
+            var growth = (visible ? FooterHeight : 0) - _footer;
+            if (growth == 0) return 0;
+            _footer += growth;
+
+            // The card grows evenly around its centre. BackgroundOutline stretches along with it.
+            var frame = _element.backgroundOutline;
+            var frameHeight = frame.rectTransform.rect.height;
+            Grow(_element.mainShadow, growth);
+            Grow(_element.cardWidth, growth);
+            Grow(_element.visualMainContainer, growth);
+            KeepRadius(frame, frameHeight, frameHeight + growth);
+
+            var art = _element.backgroundMainContainer;
+            if (Trap.isFullArt)
+            {
+                // The art fills the card, also behind the footer. The game sets its offsets again on every refresh.
+                KeepRadius(art.GetComponent<MaskableVectorGraphic>(), frameHeight, frameHeight + growth);
+                _element.imageContainer.anchoredPosition += new Vector2(0, growth / 2);
+            }
+            else
+            {
+                // The picture keeps its size and moves up with the card's top, so only the frame below it gets taller.
+                art.sizeDelta -= new Vector2(0, growth);
+                art.anchoredPosition += new Vector2(0, growth / 2);
+            }
+            DrawHighlight();
+            return growth;
+        }
+
+        private static void Grow(RectTransform rt, float growth)
+        {
+            var height = rt.rect.height;
+            rt.sizeDelta += new Vector2(0, growth);
+            KeepRadius(rt.GetComponent<MaskableVectorGraphic>(), height, height + growth);
+        }
+
+        /// <summary>The radius is relative to the height, so a taller shape needs a smaller one for the same corners.</summary>
+        private static void KeepRadius(MaskableVectorGraphic graphic, float oldHeight, float newHeight)
+        {
+            if (graphic) graphic.EditBorderRadius(graphic.borderRadius * oldHeight / newHeight);
         }
 
         private void Show(double percent)
         {
             // The card's current colours: by rarity, or grey while the trap is banned.
             var gradient = _element.rarityIconHolder.threeColorsGradient;
-            _fill.EditGradientColors(gradient);
+            _plate.EditGradientColors(gradient);
             var color = gradient.Evaluate(0.5f);
-            _minus.SetColor(color);
-            _plus.SetColor(color);
-            _reset.SetColor(color);
+            foreach (var button in new[] { _minus, _weightButton, _plus, _reset }) button.SetColor(color);
 
             _weight.text = Effective.ToString(CultureInfo.InvariantCulture);
             _percent.text = percent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
             _reset.gameObject.SetActive(Plugin.Store.IsOverridden(Id, Vanilla));
-            _strip.gameObject.SetActive(true);
+            _field.Sync();
+            DrawHighlight();
         }
 
-        // The card grows and tilts under the mouse. Its scale is tweened in a LateUpdate, so undo it after all of those.
-        private void OnEnable() => Canvas.willRenderCanvases += Pin;
-        private void OnDisable() => Canvas.willRenderCanvases -= Pin;
-
-        /// <summary>Keeps the strip still on screen by undoing the card's scale and rotation.</summary>
-        private void Pin()
+        /// <summary>The card's white back, in the card's colour and a little larger, shows as a ring around it.</summary>
+        private void DrawHighlight()
         {
-            var scale = transform.localScale.x;
-            if (!_strip || scale <= 0) return;
-            var rotation = Quaternion.Inverse(transform.localRotation);
-            _strip.localScale = Vector3.one / scale;
-            _strip.localRotation = rotation;
-            _strip.localPosition = rotation * new Vector3(0, StripY, 0) / scale;
+            var card = _element.visualMainContainer.sizeDelta;
+            var on = _highlighted == this;
+            var ring = on ? HighlightRing : 0;
+            _element.cardWidth.sizeDelta = card + 2 * ring * Vector2.one;
+            _back.EditGradientColors(on ? _element.rarityIconHolder.threeColorsGradient : _backColors);
+            Ui.SetRadius(_back, CardRadius + ring, card.y + 2 * ring);
         }
 
         /// <summary>Swallows clicks between the buttons, which would otherwise bubble up and toggle the card.</summary>
@@ -151,19 +231,21 @@ namespace TrapWeights.Menu
         }
     }
 
-    /// <summary>A strip button: a lighter shade of the strip that brightens on hover and turns white when pressed.</summary>
+    /// <summary>A footer button: a lighter shade of the plate that brightens on hover and turns white when pressed.</summary>
     internal class StripButton : Button
     {
-        private const float NormalTint = 0.2f, HoverTint = 0.45f, PressedTint = 1f, PressedIconScale = 0.8f;
+        private const float HoverTint = 0.45f, PressedTint = 1f, PressedIconScale = 0.8f;
+
+        public float NormalTint = 0.2f;
 
         private MaskableVectorGraphic _body;
-        private Icon _icon;
+        private Graphic _content;
         private Color _color;
 
-        public void Init(MaskableVectorGraphic body, Icon icon)
+        public void Init(MaskableVectorGraphic body, Graphic content)
         {
             _body = body;
-            _icon = icon;
+            _content = content;
             targetGraphic = body;
             navigation = new Navigation { mode = Navigation.Mode.None };
         }
@@ -181,8 +263,8 @@ namespace TrapWeights.Menu
             var pressed = state == SelectionState.Pressed;
             var tint = pressed ? PressedTint : state == SelectionState.Highlighted ? HoverTint : NormalTint;
             _body.color = Color.Lerp(_color, Color.white, tint);
-            _icon.color = pressed ? _color : Color.white;
-            _icon.rectTransform.localScale = Vector3.one * (pressed ? PressedIconScale : 1f);
+            _content.color = pressed ? _color : Color.white;
+            _content.rectTransform.localScale = Vector3.one * (pressed ? PressedIconScale : 1f);
         }
     }
 
@@ -191,9 +273,9 @@ namespace TrapWeights.Menu
     {
         public enum Shape { Minus, Plus, Reset }
 
-        // Canvas units. Feather is the soft edge that stands in for anti-aliasing.
-        private const float Size = 14, HalfLine = 5, Thickness = 2.2f, Feather = 0.6f;
-        private const float ArcRadius = 5, ArcStart = -170, ArcEnd = 110, HeadLength = 5.5f, HeadHalfWidth = 3.6f;
+        // Card units. Feather is the soft edge that stands in for anti-aliasing.
+        private const float Size = 20, HalfLine = 7, Thickness = 3.2f, Feather = 0.9f;
+        private const float ArcRadius = 7, ArcStart = -170, ArcEnd = 110, HeadLength = 7.8f, HeadHalfWidth = 5.1f;
         private const int ArcSteps = 28;
 
         private Shape _shape;
@@ -373,6 +455,7 @@ namespace TrapWeights.Menu
             var label = Create(parent, "Text").AddComponent<TextMeshProUGUI>();
             label.font = font;
             label.fontSize = size;
+            label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
             label.enableWordWrapping = false;
             label.raycastTarget = false;

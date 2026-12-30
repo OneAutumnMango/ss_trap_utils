@@ -8,7 +8,7 @@ namespace TrapWeights.Core
     /// <summary>Per-trap weight overrides. A trap without an entry uses the game's (vanilla) weight.</summary>
     public sealed class WeightStore
     {
-        public const int Step = 10, Max = 9999;
+        public const int Max = 9999;
 
         private readonly SortedDictionary<string, int> _weights = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
@@ -21,17 +21,25 @@ namespace TrapWeights.Core
         public void Increase(string id, int vanilla)
         {
             var w = Effective(id, vanilla);
-            // From 0, a rare trap goes straight back to its vanilla weight instead of jumping past it.
-            Set(id, w == 0 ? Math.Min(vanilla, Step) : w + Step, vanilla);
+            var next = w + Step(w);
+            // Stop on the game's weight instead of stepping past it.
+            Set(id, w < vanilla && next > vanilla ? vanilla : next, vanilla);
         }
 
         public void Decrease(string id, int vanilla)
         {
             var w = Effective(id, vanilla);
-            var next = w - Step;
-            // Stop on vanilla when stepping down past it.
-            if (w > vanilla && next < vanilla) next = vanilla;
-            Set(id, next, vanilla);
+            // The step of the weight below, so that "-" undoes "+" where the step size changes.
+            var next = w - Step(w - 1);
+            Set(id, w > vanilla && next < vanilla ? vanilla : next, vanilla);
+        }
+
+        /// <summary>Stores a weight, clamped to 0..<see cref="Max"/>. The game's own weight is not stored.</summary>
+        public void Set(string id, int weight, int vanilla)
+        {
+            weight = Math.Max(0, Math.Min(Max, weight));
+            if (weight == vanilla) _weights.Remove(id);
+            else _weights[id] = weight;
         }
 
         public void Reset(string id) => _weights.Remove(id);
@@ -63,11 +71,6 @@ namespace TrapWeights.Core
             return store;
         }
 
-        private void Set(string id, int weight, int vanilla)
-        {
-            weight = Math.Max(0, Math.Min(Max, weight));
-            if (weight == vanilla) _weights.Remove(id);
-            else _weights[id] = weight;
-        }
+        private static int Step(int weight) => weight < 20 ? 1 : weight < 50 ? 5 : weight < 200 ? 10 : weight < 1000 ? 50 : 100;
     }
 }
