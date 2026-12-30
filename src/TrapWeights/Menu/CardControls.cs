@@ -86,8 +86,8 @@ namespace TrapWeights.Menu
             var button = Ui.Button(_strip.transform, label, _element.nameLabel.font, 26, () =>
             {
                 change();
-                UpdateAll(menu);
                 Plugin.Save();
+                UpdateAll(menu);
             });
             Ui.Place((RectTransform)button.transform, x, 0, 44, 36);
             return button.gameObject;
@@ -133,8 +133,8 @@ namespace TrapWeights.Menu
             var button = Ui.Button(menu.resetButton.transform.parent, "Reset all\nweights", font, 22, () =>
             {
                 Plugin.Store.ResetAll();
-                CardControls.UpdateAll(menu);
                 Plugin.Save();
+                CardControls.UpdateAll(menu);
             });
             button.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             // Outside the row, whose two buttons fill it. 168 wide in total still fits a 4:3 screen.
