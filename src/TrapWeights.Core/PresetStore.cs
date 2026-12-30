@@ -58,10 +58,22 @@ namespace TrapWeights.Core
         // The prefix keeps ids apart from default.txt and from names Windows reserves, such as "con".
         private string WeightsFile(string id) => Path.Combine(_folder, "weights-" + id + ".txt");
 
+        /// <summary>Swaps in a finished file, so that a failed write keeps the old one.</summary>
         private void Write(string file, string text)
         {
             Directory.CreateDirectory(_folder);
-            File.WriteAllText(file, text);
+            var temp = file + ".tmp";
+            try
+            {
+                File.WriteAllText(temp, text);
+                if (File.Exists(file)) File.Replace(temp, file, null);
+                else File.Move(temp, file);
+            }
+            catch
+            {
+                File.Delete(temp);
+                throw;
+            }
         }
 
         /// <summary>The game ignores case and outer spaces too when it names a preset's file.</summary>

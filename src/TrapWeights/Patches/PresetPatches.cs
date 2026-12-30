@@ -5,7 +5,6 @@ using Game.GameMode;
 using HarmonyLib;
 using Menus;
 using Menus.UI.Rules;
-using TrapWeights.Core;
 using TrapWeights.Menu;
 
 namespace TrapWeights.Patches
@@ -37,14 +36,12 @@ namespace TrapWeights.Patches
             // The game ignores these too.
             if (!__instance.IsServer || string.IsNullOrEmpty(preset.id)) return;
 
-            var weights = new WeightStore();
-            Try("Reading the preset's weights", () =>
+            // If the file can't be read, the current weights stay. A preset without a file has the game's weights.
+            Try("Loading the preset's weights", () =>
             {
-                weights = Plugin.Presets.Load(preset.id, out var skipped);
+                var weights = Plugin.Presets.Load(preset.id, out var skipped);
                 foreach (var entry in skipped) Plugin.Log.LogWarning($"Skipped bad weight entry in preset '{preset.name}': {entry}");
-            });
-            Try("Applying the preset's weights", () =>
-            {
+
                 Plugin.Store = weights;
                 Plugin.Save();
                 // The game has already refreshed the cards, with the old weights.

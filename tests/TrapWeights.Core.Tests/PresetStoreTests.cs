@@ -40,6 +40,39 @@ namespace TrapWeights.Core.Tests
         }
 
         [Fact]
+        public void Save_SwapsInAFinishedFile()
+        {
+            Store.Save(Id, Weights("a=1"));
+            var file = Assert.Single(Directory.GetFiles(Folder));
+            // Writing into the old file would show through this handle.
+            using var old = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            Store.Save(Id, Weights("b=2"));
+            Assert.Equal("a=1", old.ReadToEnd());
+            Assert.Equal("b=2", Load(Id));
+            Assert.Equal(file, Assert.Single(Directory.GetFiles(Folder)));
+        }
+
+        [Fact]
+        public void Save_Fails_KeepsOldAndNoTempFile()
+        {
+            Store.Save(Id, Weights("a=1"));
+            var file = Assert.Single(Directory.GetFiles(Folder));
+            using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.ThrowsAny<Exception>(() => Store.Save(Id, Weights("b=2")));
+            Assert.Equal("a=1", Load(Id));
+            Assert.Equal(file, Assert.Single(Directory.GetFiles(Folder)));
+        }
+
+        [Fact]
+        public void Load_Unreadable_Throws()
+        {
+            // The caller must be able to tell this from a preset without weights.
+            Store.Save(Id, Weights("a=1"));
+            using (new FileStream(Assert.Single(Directory.GetFiles(Folder)), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.ThrowsAny<IOException>(() => Load(Id));
+        }
+
+        [Fact]
         public void Load_Unknown_IsEmpty()
         {
             Assert.Equal("", Store.Load(Id, out var skipped).Serialize());

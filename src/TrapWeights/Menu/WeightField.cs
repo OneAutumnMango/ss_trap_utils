@@ -20,7 +20,8 @@ namespace TrapWeights.Menu
         private const int GuardFrames = 2;
 
         private static WeightField _active;
-        private static int _keysBlockedUntil = -1;
+        private static int _guardedUntil = -1;
+        private static bool _closedByKey;
 
         /// <summary>The field was closed, saved or not.</summary>
         public Action Closed;
@@ -31,7 +32,7 @@ namespace TrapWeights.Menu
         private bool _open, _focused;
 
         /// <summary>The menu's hotkeys must do nothing: the keys are for the field.</summary>
-        public static bool BlocksKeys => (_active && _active._open && _active._focused) || Time.frameCount <= _keysBlockedUntil;
+        public static bool BlocksKeys => (_active && _active._open && _active._focused) || (_closedByKey && Time.frameCount <= _guardedUntil);
 
         /// <summary>Cards must not take the focus or be toggled, also not by the press that closes the field.</summary>
         public static bool BlocksCards => _active;
@@ -69,7 +70,7 @@ namespace TrapWeights.Menu
 
         public void Open(int weight, Color color)
         {
-            if (_active && _active != this) _active.Close(save: true);
+            if (_active && _active != this) _active.Close(save: true, byKey: false);
             _active = this;
             _open = true;
             _focused = false;
@@ -97,13 +98,13 @@ namespace TrapWeights.Menu
             {
                 if (_input.isFocused) _focused = true;
                 // The menu does not take the focus away on a press on its background, so look for the press itself.
-                if (PressedOutside()) Close(save: true);
-                else if (_focused && !_input.isFocused) Close(save: !_input.wasCanceled);
+                if (PressedOutside()) Close(save: true, byKey: false);
+                else if (_focused && !_input.isFocused) Close(save: !_input.wasCanceled, byKey: true);
                 return;
             }
 
             // The press that closed the field ends in a click, which must not toggle a card.
-            if (Mouse.current?.leftButton.isPressed == true || Time.frameCount <= _keysBlockedUntil) return;
+            if (Mouse.current?.leftButton.isPressed == true || Time.frameCount <= _guardedUntil) return;
             enabled = false;
         }
 
@@ -114,10 +115,12 @@ namespace TrapWeights.Menu
                 && !RectTransformUtility.RectangleContainsScreenPoint(_body.rectTransform, mouse.position.ReadValue(), _body.canvas.worldCamera);
         }
 
-        private void Close(bool save)
+        private void Close(bool save, bool byKey)
         {
+            if (!_open) return;
             _open = false;
-            _keysBlockedUntil = Time.frameCount + GuardFrames;
+            _closedByKey = byKey;
+            _guardedUntil = Time.frameCount + GuardFrames;
             var text = _input.text;
             var events = EventSystem.current;
             if (events && events.currentSelectedGameObject == _input.gameObject) events.SetSelectedGameObject(null);

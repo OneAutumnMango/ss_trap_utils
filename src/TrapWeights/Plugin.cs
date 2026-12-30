@@ -6,6 +6,7 @@ using BepInEx.Logging;
 using BepInEx.Unity.Mono;
 using HarmonyLib;
 using TrapWeights.Core;
+using TrapWeights.Patches;
 
 namespace TrapWeights
 {
@@ -15,6 +16,8 @@ namespace TrapWeights
         internal static ManualLogSource Log;
         public static WeightStore Store;
         internal static PresetStore Presets;
+        /// <summary>Weights can be typed: the patches that keep the keys and clicks from the game's menu are in place.</summary>
+        internal static bool CanType { get; private set; }
 
         private static ConfigEntry<string> _weights;
 
@@ -30,16 +33,41 @@ namespace TrapWeights
 
             Presets = new PresetStore(Path.Combine(Paths.ConfigPath, "TrapWeights"));
 
-            var harmony = new Harmony("slipskid.trapweights");
+            // Useless without each other: weights that can't be seen, or controls that do nothing.
+            var weights = Patch(typeof(WeightPatches));
+            var menu = Patch(typeof(MenuPatches));
+            if (weights == null || menu == null)
+            {
+                weights?.UnpatchSelf();
+                menu?.UnpatchSelf();
+                Log.LogError("A required patch failed, the game's weights apply");
+                return;
+            }
+
+            // The mod works without these. Both typing patches are tried, so that both failures are logged.
+            var keys = Patch(typeof(TypingKeysPatch));
+            var cards = Patch(typeof(TypingCardsPatch));
+            CanType = keys != null && cards != null;
+            Patch(typeof(PresetPatches));
+            Patch(typeof(CardScalePatch));
+            Log.LogInfo($"TrapWeights {BuildInfo.Version} loaded");
+        }
+
+        /// <summary>Applies one patch class completely or not at all. Returns null if it failed.</summary>
+        private static Harmony Patch(Type type)
+        {
+            // An id of its own, so that undoing it leaves the other classes alone.
+            var harmony = new Harmony("slipskid.trapweights." + type.Name);
             try
             {
-                harmony.PatchAll(typeof(Plugin).Assembly);
-                Log.LogInfo($"TrapWeights {BuildInfo.Version} loaded");
+                harmony.CreateClassProcessor(type).Patch();
+                return harmony;
             }
             catch (Exception e)
             {
                 harmony.UnpatchSelf();
-                Log.LogError($"Patching failed, the game's weights apply: {e}");
+                Log.LogError($"{type.Name} failed: {e}");
+                return null;
             }
         }
 

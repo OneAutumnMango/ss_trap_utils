@@ -123,6 +123,7 @@ namespace TrapWeights.Menu
             _minus.onClick.AddListener(() => Change(menu, () => Plugin.Store.Decrease(Id, Vanilla)));
             _weightButton = Button(material, "Weight", WeightX, WeightWidth, body => _weight = Ui.Text(body, font, WeightFontSize, 0, WeightWidth, ButtonHeight));
             _weightButton.NormalTint = 0;
+            _weightButton.interactable = Plugin.CanType;
             _weightButton.onClick.AddListener(() =>
             {
                 _field.Open(Effective, _plate.threeColorsGradient.Evaluate(0.5f));
