@@ -1,7 +1,7 @@
-using TrapWeights.Core;
+using TrapUtils.Core;
 using Xunit;
 
-namespace TrapWeights.Core.Tests
+namespace TrapUtils.Core.Tests
 {
     public class FallbackTests
     {

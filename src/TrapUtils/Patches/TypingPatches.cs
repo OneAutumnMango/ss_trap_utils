@@ -5,10 +5,10 @@ using HarmonyLib;
 using Menus;
 using Menus.UI.Rules;
 using Menus.UI.Rules.GameRulesObstacleUi;
-using TrapWeights.Menu;
+using TrapUtils.Menu;
 using UI.TabsSystem;
 
-namespace TrapWeights.Patches
+namespace TrapUtils.Patches
 {
     /// <summary>
     /// The rules menu's hotkeys do nothing while a weight is typed: Esc and Backspace close it, R toggles it, Q and E

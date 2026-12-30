@@ -1,10 +1,10 @@
 using Menus.UI.Rules;
-using TrapWeights.Patches;
+using TrapUtils.Patches;
 using UI;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TrapWeights.Menu
+namespace TrapUtils.Menu
 {
     /// <summary>
     /// "Set as default" in the preset's load popup, between the game's load and delete buttons. Their row shares its
@@ -22,7 +22,7 @@ namespace TrapWeights.Menu
 
             var original = menu.presetLoadButton;
             var button = Instantiate(original, original.transform.parent);
-            button.name = "TrapWeights Default";
+            button.name = "TrapUtils Default";
             button.transform.SetSiblingIndex(original.transform.GetSiblingIndex() + 1);
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             Ui.Detach(button);

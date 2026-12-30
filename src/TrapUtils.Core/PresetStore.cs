@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace TrapWeights.Core
+namespace TrapUtils.Core
 {
     /// <summary>The weights saved with each of the game's rule presets, and which preset is the default. One small text file each.</summary>
     public sealed class PresetStore

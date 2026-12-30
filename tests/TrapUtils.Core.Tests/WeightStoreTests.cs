@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Xunit;
 
-namespace TrapWeights.Core.Tests
+namespace TrapUtils.Core.Tests
 {
     public class WeightStoreTests
     {

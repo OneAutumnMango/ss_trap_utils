@@ -21,7 +21,7 @@ jobs:
         with:
           dotnet-version: 9.0.x
       - name: Test
-        run: dotnet test tests/TrapWeights.Core.Tests -c Release --nologo
+        run: dotnet test tests/TrapUtils.Core.Tests -c Release --nologo
       - name: Build and package
         shell: pwsh
         run: ./build/package.ps1

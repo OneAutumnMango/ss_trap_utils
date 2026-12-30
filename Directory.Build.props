@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <!-- ProfileDir is only needed by the plugin project (BepInEx/Harmony refs and deploy target). -->
-  <Target Name="RequireProfileDir" BeforeTargets="BeforeBuild;BeforeResolveReferences" Condition="'$(MSBuildProjectName)' == 'TrapWeights' And '$(ProfileDir)' == ''">
+  <Target Name="RequireProfileDir" BeforeTargets="BeforeBuild;BeforeResolveReferences" Condition="'$(MSBuildProjectName)' == 'TrapUtils' And '$(ProfileDir)' == ''">
     <Error Text="ProfileDir is not set. Copy Directory.Build.props.user.example to Directory.Build.props.user and edit the path." />
   </Target>
 </Project>

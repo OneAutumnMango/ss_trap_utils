@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace TrapWeights.Menu
+namespace TrapUtils.Menu
 {
     /// <summary>
     /// Typing a card's weight. Enter or a press elsewhere saves; Esc or an empty field cancels. Enabled from opening

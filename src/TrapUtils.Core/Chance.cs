@@ -1,4 +1,4 @@
-namespace TrapWeights.Core
+namespace TrapUtils.Core
 {
     public static class Chance
     {

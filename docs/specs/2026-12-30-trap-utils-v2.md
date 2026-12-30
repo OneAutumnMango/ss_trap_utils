@@ -1,6 +1,6 @@
-# TrapWeights: typing, adaptive steps, card footer, presets
+# TrapUtils: typing, adaptive steps, card footer, presets
 
-Changes to `2026-12-30-trap-weights-design.md`. Where the two differ, this file wins.
+Changes to `2026-12-30-trap-utils-design.md`. Where the two differ, this file wins.
 
 ## Steps
 - `+` and `-` step by the band of the weight: 1 below 20, 5 below 50, 10 below 200, 50 below 1000, else 100.

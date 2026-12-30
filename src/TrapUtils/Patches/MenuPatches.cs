@@ -5,10 +5,10 @@ using System.Reflection;
 using HarmonyLib;
 using Menus.UI;
 using Menus.UI.Rules.GameRulesObstacleUi;
-using TrapWeights.Menu;
+using TrapUtils.Menu;
 using UnityEngine;
 
-namespace TrapWeights.Patches
+namespace TrapUtils.Patches
 {
     [HarmonyPatch]
     public static class MenuPatches

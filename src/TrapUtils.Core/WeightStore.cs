@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace TrapWeights.Core
+namespace TrapUtils.Core
 {
     /// <summary>Per-trap weight overrides. A trap without an entry uses the game's (vanilla) weight.</summary>
     public sealed class WeightStore

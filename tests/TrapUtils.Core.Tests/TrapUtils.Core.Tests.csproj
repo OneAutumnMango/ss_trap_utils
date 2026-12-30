@@ -4,7 +4,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
-    <RootNamespace>TrapWeights.Core.Tests</RootNamespace>
+    <RootNamespace>TrapUtils.Core.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
@@ -12,6 +12,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TrapWeights.Core\TrapWeights.Core.csproj" />
+    <ProjectReference Include="..\..\src\TrapUtils.Core\TrapUtils.Core.csproj" />
   </ItemGroup>
 </Project>

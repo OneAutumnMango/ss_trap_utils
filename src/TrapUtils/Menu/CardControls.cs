@@ -6,8 +6,8 @@ using Menus.UI;
 using Menus.UI.Rules.GameRulesObstacleUi;
 using Obstacles;
 using TMPro;
-using TrapWeights.Core;
-using TrapWeights.Patches;
+using TrapUtils.Core;
+using TrapUtils.Patches;
 using UI;
 using UI.VectorGraphics;
 using UnityEngine;
@@ -15,7 +15,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TrapWeights.Menu
+namespace TrapUtils.Menu
 {
     /// <summary>
     /// The weight controls on one trap card: a footer row below the trap's name. The card's own frame is made taller to
@@ -105,11 +105,11 @@ namespace TrapWeights.Menu
             _backColors = _back.threeColorsGradient;
 
             // Drawn like the card's rarity plate, and below its overlay, so a turned-off card tints it too.
-            _plate = Ui.Pill(_element.backgroundOutline.transform, "TrapWeights Plate", material, 0, 0, PlateWidth, PlateHeight);
+            _plate = Ui.Pill(_element.backgroundOutline.transform, "TrapUtils Plate", material, 0, 0, PlateWidth, PlateHeight);
             _plate.transform.SetSiblingIndex(_element.backgroundMainContainer.GetSiblingIndex() + 1);
 
             // Above everything on the card, or its shadow and overlay would take the clicks.
-            _controls = (RectTransform)Ui.Create(_element.visualMainContainer, "TrapWeights Controls").transform;
+            _controls = (RectTransform)Ui.Create(_element.visualMainContainer, "TrapUtils Controls").transform;
             _controls.gameObject.AddComponent<Image>().color = Color.clear;
             _controls.gameObject.AddComponent<ClickBlocker>();
             var y = -(500 + FooterHeight) / 2 + FrameBottom + PlateGap + PlateHeight / 2;
@@ -380,7 +380,7 @@ namespace TrapWeights.Menu
         private void Build(GameRulesObstaclesToRemove menu)
         {
             var original = menu.resetButton;
-            var frame = Ui.Create(original.transform.parent, "TrapWeights ResetAll");
+            var frame = Ui.Create(original.transform.parent, "TrapUtils ResetAll");
             // Inactive, so that the copy wakes up only after it has lost the game's listeners and label.
             frame.SetActive(false);
             frame.AddComponent<LayoutElement>().ignoreLayout = true;

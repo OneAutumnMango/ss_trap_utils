@@ -3,12 +3,12 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <RootNamespace>TrapWeights</RootNamespace>
-    <AssemblyName>TrapWeights</AssemblyName>
+    <RootNamespace>TrapUtils</RootNamespace>
+    <AssemblyName>TrapUtils</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TrapWeights.Core\TrapWeights.Core.csproj" />
+    <ProjectReference Include="..\TrapUtils.Core\TrapUtils.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,7 +32,7 @@
   <!-- BepInPlugin needs a constant: generate it from $(Version). -->
   <Target Name="VersionConstant" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)BuildInfo.g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
-                      Lines="namespace TrapWeights { internal static class BuildInfo { public const string Version = &quot;$(Version)&quot;%3B } }" />
+                      Lines="namespace TrapUtils { internal static class BuildInfo { public const string Version = &quot;$(Version)&quot;%3B } }" />
     <ItemGroup>
       <Compile Include="$(IntermediateOutputPath)BuildInfo.g.cs" />
     </ItemGroup>
@@ -40,10 +40,10 @@
 
   <Target Name="DeployToProfile" AfterTargets="Build">
     <PropertyGroup>
-      <DeployDir>$(ProfileDir)\BepInEx\plugins\TrapWeights\</DeployDir>
+      <DeployDir>$(ProfileDir)\BepInEx\plugins\TrapUtils\</DeployDir>
     </PropertyGroup>
     <ItemGroup>
-      <DeployFile Include="$(OutDir)TrapWeights.dll;$(OutDir)TrapWeights.pdb;$(OutDir)TrapWeights.Core.dll;$(OutDir)TrapWeights.Core.pdb" />
+      <DeployFile Include="$(OutDir)TrapUtils.dll;$(OutDir)TrapUtils.pdb;$(OutDir)TrapUtils.Core.dll;$(OutDir)TrapUtils.Core.pdb" />
     </ItemGroup>
     <MakeDir Directories="$(DeployDir)" />
     <Copy SourceFiles="@(DeployFile)" DestinationFolder="$(DeployDir)" />

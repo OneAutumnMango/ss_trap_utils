@@ -5,11 +5,11 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapWeights.Core", "src\TrapWeights.Core\TrapWeights.Core.csproj", "{65870337-31A7-4A84-BF0B-1304DC040FFA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapUtils.Core", "src\TrapUtils.Core\TrapUtils.Core.csproj", "{65870337-31A7-4A84-BF0B-1304DC040FFA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapWeights.Core.Tests", "tests\TrapWeights.Core.Tests\TrapWeights.Core.Tests.csproj", "{4B2F3178-B8E1-480B-92D7-CB9E32C187BD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapUtils.Core.Tests", "tests\TrapUtils.Core.Tests\TrapUtils.Core.Tests.csproj", "{4B2F3178-B8E1-480B-92D7-CB9E32C187BD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapWeights", "src\TrapWeights\TrapWeights.csproj", "{A8050647-2444-4F0B-BE6F-18039954982E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrapUtils", "src\TrapUtils\TrapUtils.csproj", "{A8050647-2444-4F0B-BE6F-18039954982E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Obstacles;
-using TrapWeights.Core;
+using TrapUtils.Core;
 
-namespace TrapWeights.Patches
+namespace TrapUtils.Patches
 {
     [HarmonyPatch(typeof(ObstacleDescription))]
     public static class WeightPatches

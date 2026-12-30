@@ -2,14 +2,14 @@ using System;
 using System.IO;
 using Xunit;
 
-namespace TrapWeights.Core.Tests
+namespace TrapUtils.Core.Tests
 {
     public sealed class PresetStoreTests : IDisposable
     {
         private const string Id = "69861564-38db-4ea8-a940-ceb67ddc9502";
         private const string Other = "7dfb7643-53e3-488e-a42f-b44955edb59d";
 
-        private readonly string _root = Path.Combine(Path.GetTempPath(), "TrapWeightsTests-" + Guid.NewGuid());
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "TrapUtilsTests-" + Guid.NewGuid());
         private string Folder => Path.Combine(_root, "store");
         private PresetStore Store => new PresetStore(Folder);
 

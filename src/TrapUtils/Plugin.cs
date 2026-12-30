@@ -5,12 +5,12 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.Mono;
 using HarmonyLib;
-using TrapWeights.Core;
-using TrapWeights.Patches;
+using TrapUtils.Core;
+using TrapUtils.Patches;
 
-namespace TrapWeights
+namespace TrapUtils
 {
-    [BepInPlugin("slipskid.trapweights", "TrapWeights", BuildInfo.Version)]
+    [BepInPlugin("slipskid.traputils", "TrapUtils", BuildInfo.Version)]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -31,7 +31,7 @@ namespace TrapWeights
             foreach (var entry in skipped)
                 Log.LogWarning($"Skipped bad weight entry: {entry}");
 
-            Presets = new PresetStore(Path.Combine(Paths.ConfigPath, "TrapWeights"));
+            Presets = new PresetStore(Path.Combine(Paths.ConfigPath, "TrapUtils"));
 
             // Useless without each other: weights that can't be seen, or controls that do nothing.
             var weights = Patch(typeof(WeightPatches));
@@ -50,14 +50,14 @@ namespace TrapWeights
             CanType = keys != null && cards != null;
             Patch(typeof(PresetPatches));
             Patch(typeof(CardScalePatch));
-            Log.LogInfo($"TrapWeights {BuildInfo.Version} loaded");
+            Log.LogInfo($"TrapUtils {BuildInfo.Version} loaded");
         }
 
         /// <summary>Applies one patch class completely or not at all. Returns null if it failed.</summary>
         private static Harmony Patch(Type type)
         {
             // An id of its own, so that undoing it leaves the other classes alone.
-            var harmony = new Harmony("slipskid.trapweights." + type.Name);
+            var harmony = new Harmony("slipskid.traputils." + type.Name);
             try
             {
                 harmony.CreateClassProcessor(type).Patch();

@@ -1,4 +1,4 @@
-# TrapWeights: design
+# TrapUtils: design
 
 A standalone BepInEx mod for Slip & Skid that sets how often each trap appears. The game only lets you turn traps on or off.
 
@@ -18,7 +18,7 @@ Non-goals (first version): per-rarity-tier settings, gamepad controls for the ne
 
 | Unit | Does | Depends on |
 |---|---|---|
-| `TrapWeights.Core` | Stores overrides (trap id to weight), steps, resets, computes chance %, converts to and from a string | nothing from the game |
+| `TrapUtils.Core` | Stores overrides (trap id to weight), steps, resets, computes chance %, converts to and from a string | nothing from the game |
 | Weight patch | Harmony postfix on the `RarityWeight` getter: returns the override if there is one | Core |
 | Menu patch | Adds the controls to `GameRulesObstaclesToRemove` cards and the reset-all button | Core, game UI |
 | Plugin | Loads the BepInEx config, applies patches | BepInEx |
@@ -60,7 +60,7 @@ The second row means the fallback needs a postfix on `GetRandomWeightedObstacleD
 
 ## Repo
 
-`slipandskid_modding/trap_weights/`, local git, laid out like `map_editor`: `src/`, `tests/`, `build/`, `lib/` stubs, `thunderstore/`, `.github/workflows/`. Version starts at 0.1.0, read from `thunderstore/manifest.json`. The Thunderstore publish job is present but disabled with `if: false`.
+`slipandskid_modding/ss_trap_utils/`, local git, laid out like `map_editor`: `src/`, `tests/`, `build/`, `lib/` stubs, `thunderstore/`, `.github/workflows/`. Version starts at 0.1.0, read from `thunderstore/manifest.json`. The Thunderstore publish job is present but disabled with `if: false`.
 
 ## Testing
 

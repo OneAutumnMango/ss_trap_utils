@@ -1,5 +1,5 @@
 #requires -Version 7
-# Builds Release and produces dist/TrapWeights-<version>.zip for Thunderstore.
+# Builds Release and produces dist/TrapUtils-<version>.zip for Thunderstore.
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -27,20 +27,20 @@ if ($dirty) { Write-Warning "Uncommitted changes under src/; the package will no
 # Build (this also deploys to the r2modman profile, which is fine).
 Push-Location $root
 try {
-    dotnet build (Join-Path $root 'src/TrapWeights/TrapWeights.csproj') -c Release --nologo
+    dotnet build (Join-Path $root 'src/TrapUtils/TrapUtils.csproj') -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw "dotnet build failed ($LASTEXITCODE)" }
 }
 finally { Pop-Location }
 
-$out = Join-Path $root 'src/TrapWeights/bin/Release/netstandard2.1'
-$dlls = 'TrapWeights.dll', 'TrapWeights.Core.dll'
+$out = Join-Path $root 'src/TrapUtils/bin/Release/netstandard2.1'
+$dlls = 'TrapUtils.dll', 'TrapUtils.Core.dll'
 foreach ($d in $dlls) {
     if (-not (Test-Path (Join-Path $out $d))) { throw "Missing build output: $out/$d" }
 }
 
 # Stage.
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
-$plugin = Join-Path $stage 'plugins/TrapWeights'
+$plugin = Join-Path $stage 'plugins/TrapUtils'
 New-Item -ItemType Directory -Force $plugin | Out-Null
 foreach ($f in 'manifest.json', 'icon.png', 'README.md', 'CHANGELOG.md') {
     Copy-Item (Join-Path $ts $f) $stage
@@ -79,7 +79,7 @@ finally { $zip.Dispose() }
 
 $expected = @(
     'CHANGELOG.md', 'README.md', 'icon.png', 'manifest.json',
-    'plugins/TrapWeights/TrapWeights.Core.dll', 'plugins/TrapWeights/TrapWeights.dll'
+    'plugins/TrapUtils/TrapUtils.Core.dll', 'plugins/TrapUtils/TrapUtils.dll'
 ) | Sort-Object
 $read = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try { $actual = $read.Entries | ForEach-Object FullName | Sort-Object }

@@ -5,9 +5,9 @@ using Game.GameMode;
 using HarmonyLib;
 using Menus;
 using Menus.UI.Rules;
-using TrapWeights.Menu;
+using TrapUtils.Menu;
 
-namespace TrapWeights.Patches
+namespace TrapUtils.Patches
 {
     /// <summary>Keeps weights with the game's rule presets, and loads the default preset when hosting starts.</summary>
     [HarmonyPatch]
